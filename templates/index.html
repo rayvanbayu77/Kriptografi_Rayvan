@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kalkulator Kriptografi</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f5f5f5;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 5px;
+    }
+
+    p.subtitle {
+      text-align: center;
+      color: #888;
+      margin-top: 0;
+      margin-bottom: 25px;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: #444;
+    }
+
+    select, input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      padding: 9px 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+
+    textarea {
+      resize: vertical;
+      height: 90px;
+    }
+
+    .row {
+      display: flex;
+      gap: 15px;
+    }
+
+    .row .col {
+      flex: 1;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 5px;
+    }
+
+    button {
+      flex: 1;
+      padding: 10px;
+      font-size: 15px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    #btn-encrypt { background-color: #3a86ff; color: white; }
+    #btn-decrypt { background-color: #2ec4b6; color: white; }
+    button:hover { opacity: 0.85; }
+
+    .result-box {
+      margin-top: 20px;
+      padding: 14px;
+      background: #f0f4ff;
+      border: 1px solid #c0d0ff;
+      border-radius: 5px;
+      min-height: 50px;
+      font-size: 15px;
+      word-break: break-all;
+      color: #222;
+    }
+
+    .result-label {
+      font-weight: bold;
+      color: #555;
+      margin-bottom: 5px;
+    }
+
+    .error {
+      background: #fff0f0;
+      border-color: #ffaaaa;
+      color: #c00;
+    }
+
+    .key-panel { display: none; }
+    .key-panel.active { display: block; }
+
+    hr {
+      border: none;
+      border-top: 1px solid #eee;
+      margin: 20px 0;
+    }
+
+    .hill-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .hill-grid input { margin-bottom: 0; text-align: center; }
+    small { color: #888; font-size: 12px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Kalkulator Kriptografi</h1>
+  <p class="subtitle">Enkripsi &amp; Dekripsi Cipher Klasik</p>
+
+  <label for="cipher-select">Pilih Cipher:</label>
+  <select id="cipher-select" onchange="switchCipher()">
+    <option value="vigenere">Vigenère Cipher</option>
+    <option value="affine">Affine Cipher</option>
+    <option value="playfair">Playfair Cipher</option>
+    <option value="hill">Hill Cipher</option>
+    <option value="enigma">Enigma Cipher</option>
+  </select>
+
+  <label for="input-text">Teks Input:</label>
+  <textarea id="input-text" placeholder="Masukkan teks di sini..."></textarea>
+
+  <hr>
+
+  <!-- VIGENERE -->
+  <div class="key-panel active" id="panel-vigenere">
+    <label>Kunci: <small>(huruf saja, contoh: KUNCI)</small></label>
+    <input type="text" id="vig-key" value="KUNCI" placeholder="contoh: KUNCI"/>
+  </div>
+
+  <!-- AFFINE -->
+  <div class="key-panel" id="panel-affine">
+    <div class="row">
+      <div class="col">
+        <label>Kunci a: <small>(koprima dgn 26, mis: 7)</small></label>
+        <input type="number" id="aff-a" value="7" min="1" max="25"/>
+      </div>
+      <div class="col">
+        <label>Kunci b: <small>(0-25, mis: 3)</small></label>
+        <input type="number" id="aff-b" value="3" min="0" max="25"/>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYFAIR -->
+  <div class="key-panel" id="panel-playfair">
+    <label>Kunci: <small>(contoh: MONARCHY)</small></label>
+    <input type="text" id="play-key" value="MONARCHY" placeholder="contoh: MONARCHY"/>
+  </div>
+
+  <!-- HILL -->
+  <div class="key-panel" id="panel-hill">
+    <label>Matriks Kunci 2x2: <small>(det harus koprima dgn 26)</small></label>
+    <div class="hill-grid">
+      <input type="number" id="h00" value="3" placeholder="[0,0]"/>
+      <input type="number" id="h01" value="3" placeholder="[0,1]"/>
+      <input type="number" id="h10" value="2" placeholder="[1,0]"/>
+      <input type="number" id="h11" value="5" placeholder="[1,1]"/>
+    </div>
+  </div>
+
+  <!-- ENIGMA -->
+  <div class="key-panel" id="panel-enigma">
+    <div class="row">
+      <div class="col">
+        <label>Rotor Kiri:</label>
+        <select id="enig-r1">
+          <option value="I">Rotor I</option>
+          <option value="II">Rotor II</option>
+          <option value="III" selected>Rotor III</option>
+        </select>
+      </div>
+      <div class="col">
+        <label>Rotor Tengah:</label>
+        <select id="enig-r2">
+          <option value="I">Rotor I</option>
+          <option value="II" selected>Rotor II</option>
+          <option value="III">Rotor III</option>
+        </select>
+      </div>
+      <div class="col">
+        <label>Rotor Kanan:</label>
+        <select id="enig-r3">
+          <option value="I" selected>Rotor I</option>
+          <option value="II">Rotor II</option>
+          <option value="III">Rotor III</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <label>Ring Settings: <small>(3 huruf, mis: AAA)</small></label>
+        <input type="text" id="enig-ring" value="AAA" maxlength="3"/>
+      </div>
+      <div class="col">
+        <label>Posisi Awal: <small>(3 huruf, mis: AAA)</small></label>
+        <input type="text" id="enig-pos" value="AAA" maxlength="3"/>
+      </div>
+    </div>
+    <label>Plugboard: <small>(opsional, mis: AB CD)</small></label>
+    <input type="text" id="enig-plug" value="" placeholder="AB CD EF ..."/>
+  </div>
+
+  <hr>
+
+  <div class="btn-group">
+    <button id="btn-encrypt" onclick="process('encrypt')">Enkripsi</button>
+    <button id="btn-decrypt" onclick="process('decrypt')">Dekripsi</button>
+  </div>
+
+  <div class="result-label" style="margin-top:18px;">Hasil:</div>
+  <div class="result-box" id="result-box">—</div>
+</div>
+
+<script>
+function switchCipher() {
+  const cipher = document.getElementById('cipher-select').value;
+  document.querySelectorAll('.key-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + cipher).classList.add('active');
+}
+
+function getPayload() {
+  const cipher = document.getElementById('cipher-select').value;
+  const text   = document.getElementById('input-text').value;
+  const data   = { cipher, text };
+
+  if (cipher === 'vigenere') {
+    data.key = document.getElementById('vig-key').value;
+  } else if (cipher === 'affine') {
+    data.a = document.getElementById('aff-a').value;
+    data.b = document.getElementById('aff-b').value;
+  } else if (cipher === 'playfair') {
+    data.key = document.getElementById('play-key').value;
+  } else if (cipher === 'hill') {
+    data.matrix = JSON.stringify([
+      [parseInt(document.getElementById('h00').value), parseInt(document.getElementById('h01').value)],
+      [parseInt(document.getElementById('h10').value), parseInt(document.getElementById('h11').value)]
+    ]);
+  } else if (cipher === 'enigma') {
+    data.rotor_order       = document.getElementById('enig-r1').value + ' ' +
+                             document.getElementById('enig-r2').value + ' ' +
+                             document.getElementById('enig-r3').value;
+    data.ring_settings     = document.getElementById('enig-ring').value || 'AAA';
+    data.initial_positions = document.getElementById('enig-pos').value  || 'AAA';
+    data.plugboard_pairs   = document.getElementById('enig-plug').value  || '';
+  }
+  return data;
+}
+
+async function process(action) {
+  const box = document.getElementById('result-box');
+  box.className = 'result-box';
+  box.textContent = 'Memproses...';
+
+  try {
+    const res  = await fetch('/' + action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(getPayload())
+    });
+    const data = await res.json();
+
+    if (data.error) {
+      box.textContent = 'Error: ' + data.error;
+      box.classList.add('error');
+    } else {
+      box.textContent = data.result;
+    }
+  } catch (e) {
+    box.textContent = 'Gagal terhubung ke server. Pastikan Flask sudah berjalan.';
+    box.classList.add('error');
+  }
+}
+</script>
+</body>
+</html>
